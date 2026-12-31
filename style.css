@@ -17,3 +17,22 @@
 @media(max-width:760px){.stage{aspect-ratio:1160/784}.images img{object-fit:fill}.pick{min-height:40px}.captions strong{font-size:14px}.middle-tools{margin-top:1px}}
 .preview p.image-note{font-size:14px;color:#565347;margin-top:6px}
 @media(max-width:520px){.switchboard{grid-template-columns:1fr;row-gap:7px}.switchboard fieldset{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.left-select{grid-column:1;grid-row:1}.right-select{grid-column:1;grid-row:2}.right-select legend{text-align:left;margin-left:0}.middle-tools{grid-column:1;grid-row:3}.switches label{min-height:44px;font-size:14px;letter-spacing:-.025em;gap:3px}.switches svg{width:28px;height:24px}.pick{min-height:44px;margin:0;padding-inline:8px;font-size:14px;border:1px solid #987b60;border-radius:3px}.right-select .pick{margin-left:0}.left-select legend,.right-select legend{margin-bottom:2px;font-size:14px}.same{font-size:14px}}
+
+#photoSheet{background:#f5e2ad;color:#27241d;border:1px solid #5d554c;min-height:45px;padding:10px 16px;margin:5px 0;font:inherit;font-weight:bold;cursor:pointer}#photoSheet:disabled{opacity:.6}#photoSheet:focus-visible{outline:3px solid #704500;outline-offset:2px}
+#edgeLegend{background:#262520;color:#ffedc2;font-size:.95rem;padding:8px max(12px,4vw);margin:0}#edgeLegend[hidden]{display:none}
+
+/* Keep the preference group inside the sheet at 200% root text. */
+.sheet{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr)}
+.sheet>*,#prefs,.preferred,.preferred label{min-width:0;max-width:100%}
+.preferred label{overflow-wrap:anywhere;white-space:normal;line-height:1.16}
+#form{overflow-wrap:anywhere}#form button{max-width:100%;white-space:normal}
+@media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr)}.preferred #prefs{gap:7px}.preferred label{padding-inline:8px}}
+@media(max-width:760px){
+.mast{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mast>*{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.switchboard{grid-template-columns:minmax(0,1fr)}.switchboard fieldset{grid-template-columns:minmax(0,1fr) auto;max-width:100%}
+.switches{flex-wrap:wrap;min-width:0}.switches label{width:auto;flex:1 1 50px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.middle-tools{display:flex;flex-wrap:wrap;min-width:0;max-width:100%;justify-content:center}.middle-tools button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.pick{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+}
+@media(max-width:760px){.lightnotes h2{overflow-wrap:anywhere;word-break:normal}}
+.chosen-preview span#brief-title{white-space:normal;overflow-wrap:anywhere;max-width:calc(100% - 20px);min-width:0;line-height:1.15}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1c1c1a"><meta name="description" content="Потолковый Мастер — демонстрация подбора потолочного света. Сравните три световые сцены в одной комнате, соберите пожелания для замера."><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><link rel="icon" href="mark.svg"><title>Потолковый Мастер · свет в комнате</title></head>
 <body><a class="skip" href="#comparison">Перейти к сравнению</a>
-<header class="mast"><div class="brand"><img src="mark.svg" alt="" width="39" height="33"><span>Потолковый<br>Мастер</span></div><div class="intro"><h1>Одна комната. Разный свет.</h1><p>3D-эскиз. Потяните границу, чтобы сравнить.</p></div><a href="#brief" class="to-brief">Пожелания к замеру</a></header>
+<header class="mast"><div class="brand"><img src="mark.svg" alt="" width="39" height="33"><span>Потолковый<br>Мастер</span></div><div class="intro"><h1>Одна комната. Разный свет.</h1><p>Сдвиньте границу и выберите свет для своего листа замера.</p></div><a href="#brief" class="to-brief">Пожелания к замеру</a></header>
 <main><section id="comparison" tabindex="-1" aria-label="Сравнение освещения">
 <div class="stage" id="stage" style="--p:50%">
  <div class="images"><img class="base" id="right-image" src="assets/points.webp" alt="" width="1160" height="784"><div class="clipped"><img id="left-image" src="assets/contour.webp" alt="" width="1160" height="784"></div></div>
@@ -9,7 +9,7 @@
  <input type="range" min="0" max="100" value="50" id="split" aria-label="Доля изображения варианта слева" aria-valuetext="Поровну">
  <div class="captions"><div id="left-cap"><span>А</span><strong id="left-title">Контурный</strong></div><div id="right-cap"><span>Б</span><strong id="right-title">Точечный</strong></div></div>
  <p id="scene-explanation" class="sr" role="status">Слева контурный — подсвечивает границы комнаты, справа точечный — освещает области под светильниками.</p>
-</div><div class="switchboard">
+</div><p id="edgeLegend" aria-live="off" hidden></p><div class="switchboard">
  <fieldset class="left-select"><legend>Слева · вариант А</legend><div class="switches" id="optionsA"></div><button id="pickA" class="pick" type="button">В лист А</button></fieldset>
  <div class="middle-tools" role="group" aria-label="Границы сравнения"><button type="button" id="onlyA">Только А</button><button type="button" id="both" aria-pressed="true">Поровну</button><button type="button" id="onlyB">Только Б</button></div>
  <fieldset class="right-select"><legend>Справа · вариант Б</legend><div class="switches" id="optionsB"></div><button id="pickB" class="pick" type="button">В лист Б</button></fieldset>
@@ -24,7 +24,7 @@
 <div class="sheet">
 <form id="form"><fieldset class="preferred"><legend>Вариант света</legend><div id="prefs"></div></fieldset>
 <fieldset><legend>Помещение</legend><div class="fields"><label>Назначение<select id="room"><option>Гостиная</option><option>Спальня</option><option>Кухня</option><option>Прихожая</option><option>Другое</option></select></label><label>Площадь, м² <span>если известна</span><input id="area" type="number" inputmode="decimal" min="1" max="500" step="0.1" placeholder="—"></label><label>Высота, м <span>если известна</span><input id="height" type="number" inputmode="decimal" min="1.8" max="6" step="0.01" placeholder="—"></label></div></fieldset>
-<label class="notes">Что нужно учесть<textarea id="notes" rows="3" maxlength="500" placeholder="Например, свет отдельно над обеденным столом"></textarea></label><button id="save" type="submit">Скачать лист TXT</button><p id="save-status" role="status"></p>
+<label class="notes">Что нужно учесть<textarea id="notes" rows="3" maxlength="500" placeholder="Например, свет отдельно над обеденным столом"></textarea></label><button id="save" type="submit">Скачать лист TXT</button> <button id="photoSheet" type="button">Скачать лист с изображением</button><p id="save-status" role="status"></p>
 </form><aside class="preview"><div class="chosen-preview"><img src="assets/contour.webp" alt="" id="brief-image" width="1160" height="784"><span id="brief-title">Контурный свет</span></div><p class="image-note">Та же демонстрационная гостиная. Ваши размеры не меняют эскиз.</p><p id="brief-note">Проверить профиль, место для блока питания и возможность отдельного выключателя.</p><p>На объекте потребуется замер, проверка электрики и подбор мощности. Схема не заменяет светотехнический расчёт.</p><p class="small">Демонстрация портфолио. Заказы, цены, сроки, контактные данные не предоставляются.</p></aside>
 </div>
 </section></main>
