@@ -1,0 +1,4 @@
+'use strict';(()=>{function anime(e,k,ms=320){if(!e||matchMedia('(prefers-reduced-motion: reduce)').matches)return; e.getAnimations().forEach(a=>a.cancel());e.animate(k,{duration:ms,easing:'cubic-bezier(.2,.78,.2,1)'})}
+const $r=s=>document.querySelector(s);
+const looks=[...document.querySelectorAll('[data-look]')],splt=$r('#split');function select(key){looks.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.look===key)))};looks.forEach(btn=>btn.onclick=()=>{const key=btn.dataset.look;$r('#left-contour').click();$r('#right-points').click();$r(key==='both'?'#both':key==='points'?'#onlyB':'#onlyA').click();select(key);if(key!=='both')$r(key==='points'?'#pickB':'#pickA').click()});new MutationObserver(()=>{const a=$r('[name=left]:checked').value,b=$r('[name=right]:checked').value,v=+splt.value;select(v===100?a:v===0?b:(v===50&&a==='contour'&&b==='points')?'both':'')}).observe(splt,{attributes:true,attributeFilter:['aria-valuetext']});
+})();
