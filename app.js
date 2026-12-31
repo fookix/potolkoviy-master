@@ -1,70 +1,27 @@
 'use strict';
-(() => {
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], kind=document.documentElement.dataset.kind;
-const theme=$('.theme');
-if(theme){
- const key='repair-demo-theme';
- let initial=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
- try{initial=localStorage.getItem(key)||initial;}catch(_){}
- function setTheme(v){document.documentElement.dataset.theme=v;theme.setAttribute('aria-pressed',String(v==='dark'));}
- setTheme(initial);theme.addEventListener('click',()=>{const v=document.documentElement.dataset.theme==='dark'?'light':'dark';setTheme(v);try{localStorage.setItem(key,v);}catch(_){}});
-}
-const photos=$$('.photo-card'),filters=$$('.filter'),viewer=$('#viewer');
-filters.forEach(button=>button.addEventListener('click',()=>{
- filters.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
- const f=button.dataset.filter;
- photos.forEach(p=>p.hidden=f!=='Все'&&p.dataset.category!==f);
- $('#gallery-status').textContent='Показано фотографий: '+photos.filter(p=>!p.hidden).length;
-}));
-let opener,index=0,active=[];
-function showPhoto(i){
- index=(i+active.length)%active.length;
- const card=active[index],pic=card.querySelector('img');
- $('#viewer-title').textContent=card.querySelector('h3').textContent;
- $('#viewer-caption').textContent=card.querySelector('.photo-caption p').textContent;
- $('#viewer-image').src=pic.src;$('#viewer-image').alt=pic.alt;
- $('#viewer-index').textContent=(index+1)+' из '+active.length;
- $('#prev-photo').disabled=active.length<2;$('#next-photo').disabled=active.length<2;
-}
-photos.forEach(card=>card.querySelector('button').addEventListener('click',()=>{
- active=photos.filter(p=>!p.hidden);opener=card.querySelector('button');showPhoto(active.indexOf(card));
- if(typeof viewer.showModal==='function'){viewer.showModal();$('#close-viewer').focus({preventScroll:true});}
-}));
-$('#close-viewer').addEventListener('click',()=>viewer.close());
-$('#prev-photo').addEventListener('click',()=>showPhoto(index-1));
-$('#next-photo').addEventListener('click',()=>showPhoto(index+1));
-viewer.addEventListener('keydown',e=>{
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showPhoto(index+(e.key==='ArrowLeft'?-1:1));}
-});
-viewer.addEventListener('click',e=>{if(e.target===viewer){const b=viewer.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)viewer.close()}});
-viewer.addEventListener('close',()=>opener?.focus({preventScroll:true}));
-const form=$('#calc'),area=$('#area'),range=$('#area-range'),lights=$('#lights'),save=$('#save'),err=$('#calc-error'),status=$('#save-status');
-const val=(x)=>Number(x.value),fmt=n=>n.toLocaleString('ru-RU')+' ₽';
-const values={matte:['Матовая',550],glossy:['Глянцевая',600],satin:['Сатиновая',650],backlit:['С подсветкой',900],unsure:['Пока не определился',550],cosmetic:['Косметический',3000],capital:['Капитальный',7000],bath:['Ванная',60000],kitchen:['Кухня',60000]};
-let content='';
-function validate(e){
- const n=val(e),good=e.value.trim()!==''&&Number.isInteger(n)&&n>=Number(e.min)&&n<=Number(e.max);
- e.toggleAttribute('aria-invalid',!good);if(!good)e.setAttribute('aria-invalid','true');
- if(!good)e.setAttribute('aria-describedby','calc-error');else e.removeAttribute('aria-describedby');return good;
-}
-function update(){
- status.textContent='';
- const aOK=validate(area),lOK=lights?validate(lights):true;
- if(aOK)range.value=area.value;
- if(lights)$$('[data-adjust]').forEach(b=>b.disabled=!lOK||(b.dataset.adjust==='-1'?val(lights)===0:val(lights)===30));
- const ok=aOK&&lOK;err.hidden=ok;save.disabled=!ok;
- if(!ok){err.textContent=!aOK?'Площадь: целое число от '+area.min+' до '+area.max+' м².':'Введите целое число светильников от 0 до 30.';$('#total').textContent='Уточните параметры';$('#details').replaceChildren();content='';return;}
- const data=new FormData(form),v=data.get('kind'),[name,rate]=values[v],a=val(area),fixed=v==='bath'||v==='kitchen';
- const base=rate*(fixed?1:a),l=lights?val(lights):0,total=base+l*800;
- const rows=kind==='ceil'?[['Поверхность',name],['Площадь',a+' м²'],['Полотно',a+' × '+fmt(rate)+' = '+fmt(base)],['Точки света',l+' × 800 ₽ = '+fmt(l*800)]]:[['Помещение',data.get('room')],['Ремонт',name],['Площадь',a+' м²'],['Базовые работы',fixed?'Условный минимум '+fmt(base):a+' × '+fmt(rate)+' = '+fmt(base)],['Демонтаж',data.get('demolition')==='Да'?'Нужен · вне расчёта':'Не нужен']];
- $('#total').textContent='от '+fmt(total);
- const dl=$('#details');dl.replaceChildren(...rows.map(([k,v])=>{const line=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;line.append(dt,dd);return line;}));
- content=['ДЕМОНСТРАЦИОННЫЙ ЛИСТ РАСЧЁТА',kind==='ceil'?'Потолковый Мастер':'Ремонт от А до Я',...rows.map(([k,v])=>k+': '+v),'Ориентир: от '+fmt(total),$('.disclaimer').textContent,'Не является офертой, заказом или подтверждённой сметой. Данные не отправлены.'].join('\n');
-}
-form.addEventListener('submit',e=>e.preventDefault());
-form.addEventListener('input',e=>{if(e.target===range)area.value=range.value;update()});
-form.addEventListener('change',update);
-$$('[data-adjust]').forEach(b=>b.addEventListener('click',()=>{lights.value=Math.max(0,Math.min(30,val(lights)+Number(b.dataset.adjust)));update()}));
-save.addEventListener('click',()=>{if(!content||save.disabled)return;const url=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=kind==='ceil'?'Пример расчёта потолка.txt':'Пример расчёта ремонта.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status.textContent='Файл подготовлен для скачивания. Ничего не отправлено.'});
-update();
-})();
+const $=s=>document.querySelector(s);
+const data={
+ contour:{name:'Контурный',image:'assets/contour.webp',mini:'Контур',cap:'Контур',desc:'свет на границе потолка и стен',note:'Проверить профиль, место для блока питания и возможность отдельного выключателя.'},
+ points:{name:'Точечный',image:'assets/points.webp',mini:'Точки',cap:'Точки',desc:'световые пятна под направленными светильниками',note:'Согласовать зоны света, размещение и подбор светильников; проверить проводку.'},
+ combined:{name:'Комбинированный',image:'assets/combined.webp',mini:'Вместе',cap:'Контур + точки',desc:'контур и точки включены одновременно',note:'Согласовать раздельное включение двух контуров, профиль, точки и проводку.'}};
+let a='contour',b='points',pref='contour',split=50;
+function icon(key){return '<svg viewBox="0 0 40 31" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45"><path d="M2 27V4h36v23" opacity=".65"/>'+(key==='contour'||key==='combined'?'<path d="M5 7h30M5 7v8m30-8v8" stroke-width="2.4"/>':'')+(key==='points'||key==='combined'?'<path d="M10 8v3m10-3v3m10-3v3M10 12l-3 7m3-7 3 7m7-7-3 7m3-7 3 7m7-7-3 7m3-7 3 7" stroke-width="1.6"/>':'')+'</svg>'}
+function radios(host,group,checked,isPref,change){for(const [key,v] of Object.entries(data)){const input=document.createElement('input'),label=document.createElement('label');input.type='radio';input.name=group;input.id=group+'-'+key;input.value=key;input.className='choice';input.checked=key===checked;label.htmlFor=input.id;label.innerHTML=(isPref?'':icon(key))+(isPref?v.name:v.mini);input.addEventListener('change',()=>change(key));host.append(input,label)}}
+radios($('#optionsA'),'left',a,false,key=>{a=key;if(split===0)split=50;draw()});radios($('#optionsB'),'right',b,false,key=>{b=key;if(split===100)split=50;draw()});
+radios($('#prefs'),'pref',pref,true,key=>{pref=key;drawPref()});
+const images=Object.values(data).map(v=>{const i=new Image;i.src=v.image;return i});
+function draw(){const A=data[a],B=data[b];$('#left-image').src=A.image;$('#right-image').src=B.image;$('#left-title').textContent=A.cap;$('#right-title').textContent=B.cap;
+ $('#same').hidden=a!==b;$('#scene-explanation').textContent=(a===b?'На обеих сторонах один вариант освещения: '+A.name+'. Выберите разные варианты для сравнения.':'Слева '+A.name+': '+A.desc+'. Справа '+B.name+': '+B.desc+'.');updateSplit()}
+function updateSplit(){const input=$('#split');$('#stage').style.setProperty('--p',split+'%');input.value=split;input.setAttribute('aria-valuetext',split===0?'Только вариант Б':split===100?'Только вариант А':split===50?'Поровну':split+' процентов слева');
+ $('#left-cap').style.visibility=split===0?'hidden':'visible';$('#right-cap').style.visibility=split===100?'hidden':'visible';
+ for(const [id,v] of [['onlyA',100],['both',50],['onlyB',0]])$('#'+id).setAttribute('aria-pressed',String(split===v));}
+$('#split').addEventListener('input',e=>{split=parseInt(e.target.value);updateSplit()});
+for(const [id,value] of [['onlyA',100],['both',50],['onlyB',0]])$('#'+id).addEventListener('click',()=>{split=value;updateSplit()});
+function setPref(key){pref=key;$('#pref-'+key).checked=true;drawPref()}$('#pickA').onclick=()=>setPref(a);$('#pickB').onclick=()=>setPref(b);
+function drawPref(){$('#save-status').textContent='';const d=data[pref];$('#brief-confirm').textContent='В листе: '+d.name.toLocaleLowerCase('ru')+' свет';$('#brief-image').src=d.image;$('#brief-title').textContent=d.name+' свет';$('#brief-note').textContent=d.note}
+$('#form').addEventListener('input',()=>{$('#save-status').textContent=''});
+$('#form').addEventListener('change',()=>{$('#save-status').textContent=''});
+$('#form').addEventListener('invalid',()=>{$('#save-status').textContent='Проверьте площадь или высоту. Файл не создан.'},true);
+$('#form').addEventListener('submit',e=>{e.preventDefault();const dd=data[pref];const txt=['ПОТОЛКОВЫЙ МАСТЕР / ПОЖЕЛАНИЯ К ЗАМЕРУ','','Выбранный тип: '+dd.name+' свет','Помещение: '+$('#room').value,'Площадь: '+($('#area').value?$('#area').value.replace('.',',')+' м²':'неизвестна'),'Высота: '+($('#height').value?$('#height').value.replace('.',',')+' м':'неизвестна'),'Комментарий: '+($('#notes').value.trim()||'—'),'','На замере: '+dd.note,'3D-эскизы условные. Это пожелания, не смета и не монтажный план.','','Лист создан локально; заявка не отправлена.'].join('\n');
+ const u=URL.createObjectURL(new Blob(['\uFEFF'+txt],{type:'text/plain;charset=utf-8'})),l=document.createElement('a');l.href=u;l.download='pozhelaniya-k-zameru.txt';document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1600);$('#save-status').textContent='Лист подготовлен к скачиванию.'});
+draw();drawPref();
